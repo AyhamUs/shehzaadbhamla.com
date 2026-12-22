@@ -52,7 +52,7 @@ html:not([data-theme=light]) .moon{display:none}html:not([data-theme=light]) .su
 #experience{scroll-margin-top:-32px}
 .hero{position:relative;overflow:hidden;min-height:max(760px,100svh);display:flex;flex-direction:column}
 .hero .wrap{width:100%}
-.stage{--name:min(14vw,25svh,225px);position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:clamp(32px,5vh,64px)}
+.stage{--name:min(11.4vw,21svh,185px);position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:clamp(32px,5vh,64px)}
 .hero h1{font-size:var(--name);line-height:.84;letter-spacing:-.045em;margin-left:-.05em;padding-top:.06em}
 .hero h1 span{display:block}
 .traffic{position:absolute;right:0;bottom:clamp(24px,4vh,48px);width:52%;height:calc(100% - var(--name)*1.8 - clamp(24px,4vh,48px));max-height:540px;display:flex;flex-direction:column;gap:14px}
@@ -157,7 +157,7 @@ footer nav{display:flex;gap:24px}
   .links a{padding-block:14px;font-size:1.125rem}
   .no-js .links{display:flex;position:static;background:none;flex-direction:row;flex-wrap:wrap;gap:0 16px;padding:0}
   .no-js .nav{flex-wrap:wrap}.no-js .controls button{display:none!important}
-  .stage{--name:15.3vw;justify-content:flex-start;padding-bottom:0}
+  .stage{--name:13vw;justify-content:flex-start;padding-bottom:0}
   .intro{margin-top:24px}
   .traffic{position:relative;bottom:auto;width:auto;height:auto;max-height:none;margin:0 calc(var(--gutter)*-1);padding:32px 0 36px}
   .traffic canvas{flex:none;height:170px}
