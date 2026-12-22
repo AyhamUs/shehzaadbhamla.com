@@ -192,7 +192,7 @@
     const closing = document.querySelector('.closing');
     if (closing) {
       gsap.fromTo(closing, { clipPath: 'inset(0% 9% 0% 9%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
-        scrollTrigger: { trigger: closing, start: 'top bottom', end: 'top 35%', scrub: true } });
+        scrollTrigger: { trigger: closing, start: 'top bottom', end: 'clamp(top 35%)', scrub: true } });
     }
 
     // The pinned section adds height, so land on #links again once it is measured.
