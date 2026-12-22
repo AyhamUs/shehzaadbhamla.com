@@ -1,5 +1,4 @@
-/* Palette comes from the portrait: Milwaukee sky, black blazer, graduation gold.
-   Portrait: Shehzaad's own photo (shehzaad.jpg), background removed.
+/* Palette: sky blue, ink and gold.
    Icons: Solar, via Iconify. Motion: GSAP + ScrollTrigger, Lenis. */
 :root{
   --sky:#1c6ac0; --on-sky:#fff; --gold:#f7bd2e; --ink:#0b1622;
@@ -14,6 +13,7 @@
 *{box-sizing:border-box;margin:0}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:32px}
 body{font:400 1.0625rem/1.6 Archivo,"Helvetica Neue",Arial,sans-serif;background:var(--paper);color:var(--text);overflow-x:clip}
+main{overflow-x:clip}
 a{color:inherit}
 ul,dl{padding:0;list-style:none}
 img{display:block;max-width:100%}
@@ -50,7 +50,11 @@ main :not(.sky) a:focus-visible{outline-color:var(--link)}
 .stage{--name:min(15.6vw,33svh,250px);position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:clamp(32px,5vh,64px)}
 .hero h1{font-size:var(--name);line-height:.84;letter-spacing:-.045em;margin-left:-.05em;padding-top:.06em}
 .hero h1 span{display:block}
-.figure{position:absolute;right:clamp(0px,7vw,130px);bottom:0;height:min(76%,680px);width:auto;max-width:none;z-index:1}
+.traffic{position:absolute;right:0;bottom:0;width:50%;height:min(46%,430px,calc(100% - var(--name)*1.85));display:flex;flex-direction:column;padding-bottom:clamp(32px,5vh,64px)}
+.traffic canvas{display:block;flex:1;min-height:0;width:100%}
+.traffic figcaption{padding:16px var(--gutter) 0 0;text-align:right}
+.no-js .traffic{display:none}
+.hero h1 b{display:inline-block;font-weight:inherit;will-change:transform}
 .intro{position:relative;z-index:2;max-width:33rem;margin-top:32px}
 .intro p{font-size:clamp(1.125rem,1.5vw,1.375rem);line-height:1.45}
 .intro strong{font-weight:700}
@@ -59,6 +63,21 @@ main :not(.sky) a:focus-visible{outline-color:var(--link)}
 .btn:hover{background:#ffd163}.btn:active{background:#e9ad17}
 .text-link{font-weight:600;text-underline-offset:5px;text-decoration-thickness:2px;padding-block:10px}
 .text-link:hover{text-decoration-thickness:3px}
+
+/* career steps: a plain list until the script turns it into a sideways scroll */
+.journey{background:var(--gold);color:var(--ink);padding:clamp(56px,8vh,96px) var(--gutter);overflow:hidden}
+.journey h2{font-size:clamp(1.75rem,3.3vw,3.1rem);max-width:18em}
+.track{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px;margin-top:56px}
+.track h3{font-size:clamp(1.75rem,3vw,2.75rem);font-stretch:125%;font-weight:800;line-height:1;letter-spacing:-.03em}
+.track .year{font-weight:700;font-size:1.25rem;margin-bottom:8px}
+.track h3+p{margin-top:16px;font-size:1.25rem;line-height:1.4}
+.wire{display:none}
+.journey.live{height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:space-between}
+.live .track{display:flex;align-items:flex-end;gap:14vw;width:max-content;margin-top:0;will-change:transform}
+.live .track h3{font-size:min(12.6vw,24svh);line-height:.9;letter-spacing:-.045em;white-space:nowrap}
+.live .track .year,.live .track h3+p{font-size:clamp(1.2rem,2vw,1.75rem)}
+.live .wire{display:block;height:8px;background:rgb(11 22 34/.18)}
+.wire i{display:block;height:100%;background:var(--ink);transform-origin:left}
 
 /* career */
 .career{position:relative;margin-top:clamp(48px,6vw,88px);padding-left:clamp(28px,4vw,64px)}
@@ -123,8 +142,11 @@ footer nav{display:flex;gap:24px}
   .no-js .nav{flex-wrap:wrap}.no-js .controls button{display:none!important}
   .stage{--name:15.3vw;justify-content:flex-start;padding-bottom:0}
   .intro{margin-top:24px}
-  .figure{position:relative;right:auto;align-self:center;height:auto;width:min(82vw,380px);margin-top:auto;padding-top:28px;flex:none}
+  .traffic{position:relative;width:auto;height:auto;flex:1;margin:0 calc(var(--gutter)*-1);padding:36px 0 28px}
+  .traffic canvas{flex:1 0 250px;height:250px}
+  .traffic figcaption{padding-inline:var(--gutter);text-align:left}
   .role,.split,.about,.row{grid-template-columns:minmax(0,1fr)}
   .split>header{position:static}
 }
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
