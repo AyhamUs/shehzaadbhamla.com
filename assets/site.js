@@ -186,7 +186,100 @@
         gsap.to(group, { x: 0, y: 0, rotationX: 0, opacity: 1, duration: .7, ease: 'power3.out', stagger: .07, clearProps: 'transform,opacity' }) });
     };
     arrive('.row, .role li', { x: 48, opacity: 0 });
-    arrive('.certs li', { y: 70, rotationX: -28, transformPerspective: 900, transformOrigin: '50% 100%', opacity: 0 });
+
+    // Certificates ride a 3D ring that turns with the scroll.
+    const gallery = document.querySelector('.gallery');
+    let closeRing = null;
+    if (gallery) {
+      const cards = [...gallery.querySelectorAll('.certs li')];
+      const count = gallery.querySelector('.count');
+      const toggle = gallery.querySelector('.view-toggle');
+      const n = cards.length;
+      const STEP = 42;
+      let trigger = null, at = 0;
+      gallery.classList.add('has-3d');
+      toggle.hidden = false;
+      cards.forEach(c => { c.querySelector('img').loading = 'eager'; });
+
+      const place = progress => {
+        // Ease between cards so each one settles facing you for a moment.
+        const raw = progress * (n - 1), base = Math.floor(raw), f = raw - base;
+        at = base + f * f * f * (f * (f * 6 - 15) + 10);
+        const radius = cards[0].offsetWidth * 1.45;
+        cards.forEach((card, i) => {
+          const d = i - at, away = Math.abs(d), a = d * STEP * Math.PI / 180;
+          const show = away < 2.4;
+          card.style.visibility = show ? 'visible' : 'hidden';
+          if (!show) return;
+          card.style.transform = `translate3d(${Math.sin(a) * radius}px, ${d * 34}px, ${(Math.cos(a) - 1) * radius}px) rotateY(${d * STEP}deg)`;
+          card.style.opacity = Math.min(1, Math.max(0, 2.3 - away));
+          card.style.zIndex = 100 - Math.round(away * 10);
+          card.lastElementChild.querySelectorAll('h2, p').forEach(t => { t.style.opacity = Math.max(0, 1 - away * 1.8); });
+        });
+        count.textContent = `${Math.round(at) + 1} / ${n}`;
+      };
+      const goTo = (i, immediate) => trigger &&
+        lenis.scrollTo(trigger.start + (trigger.end - trigger.start) * i / (n - 1), { immediate, force: true, duration: .9 });
+
+      const open = () => {
+        gallery.classList.add('ring');
+        toggle.textContent = 'Show as grid';
+        trigger = ScrollTrigger.create({ trigger: gallery, start: 'top top', end: () => '+=' + innerHeight * .5 * (n - 1),
+          pin: true, invalidateOnRefresh: true, refreshPriority: 1,
+          onUpdate: self => place(self.progress), onRefresh: self => place(self.progress) });
+        place(trigger.progress);
+      };
+      const close = () => {
+        trigger?.kill(true); trigger = null;
+        gallery.classList.remove('ring');
+        toggle.textContent = 'Show in 3D';
+        count.textContent = `${n} certificates`;
+        cards.forEach(c => { c.removeAttribute('style'); c.querySelectorAll('h2, p').forEach(t => t.removeAttribute('style')); });
+      };
+      const onToggle = () => {
+        trigger ? close() : open();
+        ScrollTrigger.refresh();
+        lenis.resize();
+        lenis.scrollTo(gallery, { immediate: true, force: true });
+      };
+      // A side card comes to the front first; the front card opens its PDF.
+      const onClick = e => {
+        const i = cards.indexOf(e.target.closest('li'));
+        if (trigger && i >= 0 && e.detail > 0 && Math.abs(i - at) > .5) { e.preventDefault(); goTo(i); }
+      };
+      // Hidden cards cannot take focus, so arrow and Tab movement is handled here.
+      const onKey = e => {
+        if (!trigger) return;
+        const i = cards.indexOf(document.activeElement.closest('li'));
+        if (i < 0) return;
+        const by = e.key === 'ArrowRight' || (e.key === 'Tab' && !e.shiftKey) ? 1
+          : e.key === 'ArrowLeft' || (e.key === 'Tab' && e.shiftKey) ? -1 : 0;
+        const next = cards[i + by];
+        if (!by || !next) return;
+        e.preventDefault();
+        next.style.visibility = 'visible';
+        next.querySelector('a').focus({ preventScroll: true });
+        goTo(i + by, true);
+      };
+      const onFocus = e => {
+        const i = cards.indexOf(e.target.closest('li'));
+        if (trigger && i >= 0 && e.target.matches(':focus-visible') && Math.abs(i - at) > .5) goTo(i, true);
+      };
+      toggle.addEventListener('click', onToggle);
+      gallery.addEventListener('click', onClick);
+      gallery.addEventListener('keydown', onKey);
+      gallery.addEventListener('focusin', onFocus);
+      open();
+      closeRing = () => {
+        close();
+        toggle.removeEventListener('click', onToggle);
+        gallery.removeEventListener('click', onClick);
+        gallery.removeEventListener('keydown', onKey);
+        gallery.removeEventListener('focusin', onFocus);
+        gallery.classList.remove('has-3d');
+        toggle.hidden = true;
+      };
+    }
 
     // Closing panel widens to the full page as it arrives.
     const closing = document.querySelector('.closing');
@@ -209,6 +302,7 @@
 
     return () => {
       active = false;
+      closeRing?.();
       journey?.classList.remove('live');
       gsap.ticker.remove(tick);
       lenis.destroy();
