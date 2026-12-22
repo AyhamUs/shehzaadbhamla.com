@@ -26,32 +26,141 @@
     if (e.key === 'Escape' && links.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
   });
 
-  // Firewall: white packets pass, gold ones break on the wall. The pointer moves the wall.
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const css = name => getComputedStyle(root).getPropertyValue(name).trim();
+  const onTheme = fn => new MutationObserver(fn).observe(root, { attributeFilter: ['data-theme'] });
+  let lenis = null;
+
+  // Background: network routes behind the page. Packets move slowly, and faster as you scroll.
+  const net = document.querySelector('.net');
+  if (net) {
+    const ctx = net.getContext('2d');
+    let w, h, routes = [], color, last = 0, raf = 0, lastY = scrollY, push = 0;
+    const setup = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      w = innerWidth; h = innerHeight;
+      net.width = w * dpr; net.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      color = css('--net');
+      let seed = 7;
+      const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      const n = Math.round(h / 105) + 1;
+      routes = Array.from({ length: n }, (_, i) => {
+        let x = -20, y = (i + rnd() * .6) * (h * 1.15 / n);
+        const pts = [[x, y]];
+        while (x < w + 20) {
+          x += 140 + rnd() * 340; pts.push([x, y]);
+          const jog = (rnd() < .5 ? -1 : 1) * (20 + rnd() * 34);
+          x += Math.abs(jog); y += jog; pts.push([x, y]);
+        }
+        return { pts, x: rnd() * w, v: 26 + rnd() * 34 };
+      });
+      draw();
+    };
+    const yAt = (pts, x) => {
+      const i = Math.max(1, pts.findIndex(p => p[0] >= x));
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      const span = h * 1.15, drift = scrollY * .12;
+      // Quieter behind the hero, which has its own traffic.
+      const level = document.querySelector('.hero') ? Math.min(1, .3 + scrollY / h) : 1;
+      ctx.strokeStyle = ctx.fillStyle = color;
+      routes.forEach(r => {
+        const off = ((r.pts[0][1] - drift) % span + span) % span - r.pts[0][1] - h * .07;
+        ctx.globalAlpha = .11 * level;
+        ctx.beginPath();
+        r.pts.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y + off));
+        ctx.stroke();
+        r.pts.forEach(([x, y], i) => { if (i % 2) ctx.fillRect(x - 2.5, y + off - 2.5, 5, 5); });
+        ctx.globalAlpha = .34 * level;
+        ctx.fillRect(r.x - 9, yAt(r.pts, r.x) + off - 2, 18, 4);
+      });
+      ctx.globalAlpha = 1;
+    };
+    const loop = t => {
+      const dt = Math.min(.05, (t - last) / 1000); last = t;
+      push += (Math.min(60, Math.abs(scrollY - lastY)) - push) * .12; lastY = scrollY;
+      routes.forEach(r => { r.x += r.v * dt * (1 + push * .35); if (r.x > w + 10) r.x = -10; });
+      draw();
+      raf = requestAnimationFrame(loop);
+    };
+    const sync = () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden && !still.matches) { last = performance.now(); raf = requestAnimationFrame(loop); }
+    };
+    setup(); sync();
+    // Phone address bars change the height while scrolling; only rebuild for real resizes.
+    addEventListener('resize', () => { if (innerWidth !== w || Math.abs(innerHeight - h) > 120) setup(); });
+    document.addEventListener('visibilitychange', sync);
+    still.addEventListener('change', sync);
+    onTheme(() => { color = css('--net'); draw(); });
+  }
+
+  // Firewall and terminal share one rule set, so typed commands change the traffic.
   const canvas = document.querySelector('.traffic canvas');
   if (canvas) {
+    const services = {
+      web: { port: 'tcp/443', deny: false }, dns: { port: 'udp/53', deny: false }, mail: { port: 'tcp/587', deny: false },
+      ssh: { port: 'tcp/22', deny: true }, telnet: { port: 'tcp/23', deny: true }, rdp: { port: 'tcp/3389', deny: true }, smb: { port: 'tcp/445', deny: true } };
+    const names = Object.keys(services);
+
+    const log = document.querySelector('.log');
+    const form = document.querySelector('.term form');
+    const input = form.querySelector('input');
+    const status = document.querySelector('.term [role=status]');
+    const pauseBtn = document.querySelector('[data-pause]');
+    let paused = false, quietUntil = 0, lastAllow = 0;
+
+    const print = (text, cls, strong) => {
+      const p = document.createElement('p');
+      if (cls) p.className = cls;
+      if (strong) p.append(Object.assign(document.createElement('b'), { textContent: strong }));
+      p.append(text);
+      log.append(p);
+      while (log.children.length > 60) log.firstChild.remove();
+      log.scrollTop = log.scrollHeight;
+    };
+    const record = (name, deny) => {
+      const now = performance.now();
+      // Hold the log while someone is typing or reading a reply.
+      if (now < quietUntil || document.activeElement === input || log.matches(':hover, :focus')) return;
+      if (!deny && now - lastAllow < 900) return;
+      if (!deny) lastAllow = now;
+      print(`  ${services[name].port.padEnd(9)} ${name}`, deny ? 'no' : 'ok', deny ? 'DENY ' : 'ALLOW');
+    };
+
     const ctx = canvas.getContext('2d');
-    const still = matchMedia('(prefers-reduced-motion: reduce)');
     const PW = 30, PH = 9, WALL = 14;
-    let w = 0, h = 0, lanes = [], packets = [], bits = [];
+    let w = 0, h = 0, lanes = [], packets = [], bits = [], colors = {};
     let wall = 0, target = .55, last = 0, raf = 0, seen = false;
 
-    const spawn = (lane, x) => ({ lane, x, bad: Math.random() < .35 });
+    const pick = () => {
+      const pool = Math.random() < .68 ? ['web', 'web', 'dns', 'mail'] : ['ssh', 'telnet', 'rdp', 'smb'];
+      return pool[Math.floor(Math.random() * pool.length)];
+    };
+    const spawn = (lane, x) => ({ lane, x, name: pick(), passed: false });
+    const blocked = p => !p.passed && services[p.name].deny;
     // Re-enter behind the other packet in the lane so they never overlap.
     const reenter = p => {
       const others = packets.filter(o => o !== p && o.lane === p.lane).map(o => o.x);
       return spawn(p.lane, Math.min(-PW, ...others.map(x => x - PW * 2)) - Math.random() * w * .4);
     };
+    const paint = () => { colors = { ok: css('--accent'), no: css('--blocked'), wall: css('--text'), line: css('--line') }; };
     const setup = () => {
       const dpr = Math.min(devicePixelRatio || 1, 2);
       w = canvas.clientWidth; h = canvas.clientHeight;
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.max(5, Math.round(h / 34));
-      lanes = Array.from({ length: n }, (_, i) => ({ y: (i + .5) * h / n, v: 110 + Math.random() * 130, open: 0, hit: 0 }));
+      const n = Math.max(3, Math.round(h / 34));
+      lanes = Array.from({ length: n }, (_, i) => ({ y: (i + .5) * h / n, v: 90 + Math.random() * 110, open: 0, hit: 0 }));
       wall = target * w;
       bits = [];
-      packets = lanes.flatMap((_, i) => [spawn(i, Math.random() * w * .5), spawn(i, w * (.6 + Math.random() * .4))]);
-      packets.forEach(p => { if (p.x > wall - PW) p.bad = false; });
+      packets = lanes.flatMap((_, i) => [spawn(i, Math.random() * w * .45), spawn(i, w * (.6 + Math.random() * .4))]);
+      packets.forEach(p => { if (p.x > wall - PW) { p.name = 'web'; p.passed = true; } });
+      paint();
       draw();
     };
     const step = dt => {
@@ -60,14 +169,17 @@
       packets.forEach((p, i) => {
         const l = lanes[p.lane];
         p.x += l.v * dt;
-        if (p.bad && p.x + PW >= wall) {
+        const touching = p.x + PW >= wall;
+        if (touching && blocked(p)) {
           l.hit = 1;
+          record(p.name, true);
           for (let k = 0; k < 7; k++) bits.push({ x: wall - 4, y: l.y, vx: -60 - Math.random() * 190, vy: (Math.random() - .5) * 190, t: 1 });
           packets[i] = reenter(p);
-        } else {
-          if (!p.bad && p.x + PW > wall - 46 && p.x < wall + WALL + 6) l.want = 1;
-          if (p.x > w) packets[i] = reenter(p);
+          return;
         }
+        if (touching && !p.passed) { p.passed = true; record(p.name, false); }
+        if (!blocked(p) && p.x + PW > wall - 46 && p.x < wall + WALL + 6) l.want = 1;
+        if (p.x > w) packets[i] = reenter(p);
       });
       lanes.forEach(l => { l.open += (l.want - l.open) * Math.min(1, dt * 14); });
       bits.forEach(b => { b.x += b.vx * dt; b.y += b.vy * dt; b.t -= dt * 1.7; });
@@ -76,20 +188,20 @@
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
       const gap = h / lanes.length;
-      ctx.fillStyle = 'rgba(255,255,255,.2)';
+      ctx.fillStyle = colors.line;
       lanes.forEach(l => ctx.fillRect(0, l.y - .5, w, 1));
       packets.forEach(p => {
         ctx.globalAlpha = Math.max(0, Math.min(1, p.x / 70));
-        ctx.fillStyle = p.bad ? '#f7bd2e' : '#fff';
+        ctx.fillStyle = blocked(p) ? colors.no : colors.ok;
         ctx.fillRect(p.x, lanes[p.lane].y - PH / 2, PW, PH);
       });
-      ctx.fillStyle = '#f7bd2e';
-      bits.forEach(b => { ctx.globalAlpha = b.t; ctx.fillRect(b.x, b.y - 2, 4, 4); });
+      ctx.fillStyle = colors.no;
+      bits.forEach(b => { ctx.globalAlpha = Math.max(0, b.t); ctx.fillRect(b.x, b.y - 2, 4, 4); });
       ctx.globalAlpha = 1;
       // Each lane has a two-part gate that parts for allowed traffic.
       lanes.forEach(l => {
         const half = (gap - 3) / 2, len = half - l.open * Math.min(half - 2, PH / 2 + 4), x = wall - l.hit * 3;
-        ctx.fillStyle = l.hit > .05 ? '#f7bd2e' : '#0b1622';
+        ctx.fillStyle = l.hit > .05 ? colors.no : colors.wall;
         ctx.fillRect(x, l.y - half, WALL, len);
         ctx.fillRect(x, l.y + half - len, WALL, len);
       });
@@ -101,17 +213,65 @@
     };
     const sync = () => {
       cancelAnimationFrame(raf); raf = 0;
-      if (seen && !document.hidden && !still.matches) { last = performance.now(); raf = requestAnimationFrame(loop); }
+      if (seen && !paused && !document.hidden && !still.matches) { last = performance.now(); raf = requestAnimationFrame(loop); }
     };
     setup();
     new ResizeObserver(() => { if (canvas.clientWidth !== w || canvas.clientHeight !== h) setup(); }).observe(canvas);
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }).observe(canvas);
     document.addEventListener('visibilitychange', sync);
     still.addEventListener('change', sync);
+    onTheme(() => { paint(); draw(); });
     canvas.addEventListener('pointermove', e => {
       target = Math.min(.85, Math.max(.25, (e.clientX - canvas.getBoundingClientRect().left) / w));
     });
     canvas.addEventListener('pointerleave', () => { target = .55; });
+
+    const jump = id => {
+      const el = document.getElementById(id);
+      lenis ? lenis.scrollTo(el) : el.scrollIntoView();
+      return `Going to ${id}.`;
+    };
+    const visit = (url, text) => { setTimeout(() => { location.href = url; }, 450); return text; };
+    const setRule = (name, deny) => {
+      if (!services[name]) return `Pick a service: ${names.join(', ')}`;
+      services[name].deny = deny;
+      draw();
+      return `${name} (${services[name].port}) is now ${deny ? 'blocked. Watch it turn gold.' : 'allowed.'}`;
+    };
+    const commands = {
+      help: () => 'certs, tools          open a page\nexperience, skills,\nlabs, about, contact  jump to a section\nrules                 list firewall rules\nblock web, allow ssh  change a rule',
+      certs: () => visit('certifications.html', 'Opening certificates.'),
+      tools: () => visit('tools.html', 'Opening tools.'),
+      experience: () => jump('experience'), skills: () => jump('skills'), labs: () => jump('labs'),
+      about: () => jump('about'), contact: () => jump('contact'),
+      whoami: () => 'A visitor. I’m Shehzaad, Information Technology Specialist.',
+      rules: () => names.map(n => `${services[n].deny ? 'DENY ' : 'ALLOW'}  ${services[n].port.padEnd(9)} ${n}`).join('\n'),
+      block: arg => setRule(arg, true), allow: arg => setRule(arg, false),
+      clear: () => { log.replaceChildren(); return ''; },
+    };
+    const alias = { cert: 'certs', certificates: 'certs', certifications: 'certs', ls: 'help', '?': 'help', deny: 'block', jobs: 'experience', work: 'experience', email: 'contact', projects: 'labs' };
+    const run = text => {
+      const [word, arg] = text.trim().toLowerCase().split(/\s+/);
+      if (!word) return;
+      const key = Object.hasOwn(alias, word) ? alias[word] : word;
+      print(`visitor> ${text.trim()}`, 'you');
+      const reply = Object.hasOwn(commands, key) ? commands[key](arg) : `I don’t know “${word}”. Type help to see what works.`;
+      const asked = log.lastChild;
+      if (reply) print(reply);
+      // Long replies start at the question instead of scrolling past it.
+      if (asked?.isConnected) log.scrollTop = Math.min(log.scrollTop, asked.offsetTop - log.offsetTop - 6);
+      status.textContent = reply;
+      quietUntil = performance.now() + (/^(block|allow|clear)$/.test(key) ? 1800 : 9000);
+    };
+    form.addEventListener('submit', e => { e.preventDefault(); run(input.value); input.value = ''; });
+    document.querySelector('.tips').addEventListener('click', e => { if (e.target.closest('button')) run(e.target.textContent); });
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused;
+      pauseBtn.textContent = paused ? 'Resume' : 'Pause';
+      sync();
+    });
+    print('Type certs to view certificates, or help for more.');
+    if (still.matches) { pauseBtn.hidden = true; print(commands.rules()); }
   }
 
   // Motion. Everything is visible without it.
@@ -119,7 +279,7 @@
   gsap.registerPlugin(ScrollTrigger);
 
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-    const lenis = new Lenis({ anchors: true });
+    lenis = new Lenis({ anchors: true });
     const tick = t => lenis.raf(t * 1000);
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(tick);
@@ -212,6 +372,7 @@
       journey?.classList.remove('live');
       gsap.ticker.remove(tick);
       lenis.destroy();
+      lenis = null;
       originals.forEach(([h, text]) => { h.textContent = text; });
     };
   });

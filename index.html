@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="no-js" data-theme="light">
+<html lang="en" class="no-js" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,14 +14,15 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <script>
     document.documentElement.classList.remove('no-js');
-    try { document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch {}
+    try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark'; } catch {}
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
-  <link rel="stylesheet" href="assets/site.css?v=20261221d">
+  <link rel="stylesheet" href="assets/site.css?v=20261221e">
 </head>
 <body id="top">
+  <canvas class="net" aria-hidden="true"></canvas>
   <a class="skip" href="#main">Skip to content</a>
   <header class="hero sky">
     <div class="nav wrap">
@@ -48,10 +49,19 @@
           <a class="text-link" href="#experience">See my experience</a>
         </div>
       </div>
-      <figure class="traffic">
+      <div class="traffic">
         <canvas aria-hidden="true"></canvas>
-        <figcaption>Good traffic gets through. The rest stops at the firewall.</figcaption>
-      </figure>
+        <div class="term" role="group" aria-label="Firewall demo terminal">
+          <div class="term-bar"><span>Firewall log, demo traffic</span><button type="button" data-pause>Pause</button></div>
+          <div class="log" tabindex="0" data-lenis-prevent aria-label="Terminal output"></div>
+          <form autocomplete="off">
+            <label for="cmd">visitor&gt;</label>
+            <input id="cmd" type="text" placeholder="type certs to view" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+          </form>
+          <div class="tips" aria-label="Suggested commands"><button type="button">certs</button><button type="button">experience</button><button type="button">block web</button><button type="button">help</button></div>
+          <p class="vh" role="status"></p>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -179,6 +189,6 @@
   <script src="assets/vendor/gsap.min.js"></script>
   <script src="assets/vendor/ScrollTrigger.min.js"></script>
   <script src="assets/vendor/lenis.min.js"></script>
-  <script src="assets/site.js?v=20261221d"></script>
+  <script src="assets/site.js?v=20261221e"></script>
 </body>
 </html>
