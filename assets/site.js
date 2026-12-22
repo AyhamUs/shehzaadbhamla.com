@@ -329,15 +329,25 @@
 
     const originals = [];
 
-    // Hero: letters rise in, then the two names slide apart as you scroll away.
+    // Hero: letters glide up (CSS, so page loading can't make it stutter), then the two names slide apart as you scroll away.
     const names = document.querySelectorAll('.hero h1 span');
     if (names.length) {
+      let i = 0;
       names.forEach(n => {
         const text = n.textContent;
         originals.push([n, text]);
-        n.replaceChildren(...[...text].map(ch => Object.assign(document.createElement('b'), { textContent: ch })));
+        n.replaceChildren(...[...text].map(ch => {
+          const b = Object.assign(document.createElement('b'), { textContent: ch });
+          b.style.setProperty('--i', i++);
+          return b;
+        }));
       });
-      gsap.from('.hero h1 b', { yPercent: 70, rotation: 9, opacity: 0, duration: .9, ease: 'power4.out', stagger: .035 });
+      // Start once the font is in, so the letters don't change shape partway.
+      const title = names[0].parentElement;
+      const font = document.fonts?.load('800 1em Archivo').catch(() => {});
+      Promise.race([font, new Promise(r => setTimeout(r, 1200))])
+        .then(() => requestAnimationFrame(() => title.classList.add('rise')));
+      title.addEventListener('animationend', e => { if (e.target === title.querySelector('span:last-child b:last-child')) title.classList.add('done'); });
       const away = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
       gsap.to(names[0], { xPercent: -22, ease: 'none', scrollTrigger: { ...away } });
       gsap.to(names[1], { xPercent: 45, ease: 'none', scrollTrigger: { ...away } });

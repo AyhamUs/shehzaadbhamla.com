@@ -14,19 +14,20 @@
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <script>
     document.documentElement.classList.remove('no-js');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
     try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark'; } catch {}
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
-  <link rel="stylesheet" href="assets/site.css?v=20261221g">
+  <link rel="stylesheet" href="assets/site.css?v=20261222a">
 </head>
 <body id="top">
   <canvas class="net" aria-hidden="true"></canvas>
   <a class="skip" href="#main">Skip to content</a>
   <header class="hero sky">
     <div class="nav wrap">
-      <a class="home" href="#top">Shehzaad Bhamla</a>
+      <a class="home" href="#top">shehzaad.sec</a>
       <div class="controls">
         <nav class="links" id="links" aria-label="Main">
           <a href="#experience">Experience</a>
@@ -43,7 +44,7 @@
     <div class="stage wrap">
       <h1 aria-label="Shehzaad Bhamla"><span>Shehzaad</span><span>Bhamla</span></h1>
       <div class="intro">
-        <p><strong>Information Technology Specialist at The Bartolotta Restaurants.</strong> I take care of the network, the firewall and the cybersecurity behind a Milwaukee restaurant group.</p>
+        <p><strong>Information Technology Specialist at The Bartolotta Restaurants.</strong> I support the network, firewalls and cybersecurity behind a Milwaukee restaurant group.</p>
         <div class="actions">
           <a class="btn" href="#contact">Get in touch</a>
           <a class="text-link" href="#experience">See my experience</a>
@@ -90,7 +91,7 @@
           <ul>
             <li>Take on escalated issues that need deeper troubleshooting than first-line support</li>
             <li>Manage and troubleshoot the network</li>
-            <li>Maintain the firewall, including rules and access</li>
+            <li>Troubleshoot the firewalls, reboot them when needed and install updates</li>
             <li>Handle cybersecurity: protecting devices and accounts, and investigating alerts</li>
           </ul>
         </div>
@@ -130,7 +131,7 @@
     </header>
     <dl>
       <div class="row"><dt>Networking</dt><dd>Keeping sites connected, tracing faults and reading traffic at packet level with Wireshark and TCPDump.</dd></div>
-      <div class="row"><dt>Firewall</dt><dd>Maintaining rules and access, and checking what is allowed in and out.</dd></div>
+      <div class="row"><dt>Firewall</dt><dd>Troubleshooting problems, rebooting when needed and installing updates.</dd></div>
       <div class="row"><dt>Endpoint security</dt><dd>Threat detection and response with CrowdStrike, SentinelOne and Microsoft Defender.</dd></div>
       <div class="row"><dt>Access management</dt><dd>Privileged access controls with Thycotic PAM, and identity in Azure AD.</dd></div>
       <div class="row"><dt>Phishing defense</dt><dd>KnowBe4 simulations, awareness training and email trace analysis.</dd></div>
@@ -189,6 +190,6 @@
   <script src="assets/vendor/gsap.min.js"></script>
   <script src="assets/vendor/ScrollTrigger.min.js"></script>
   <script src="assets/vendor/lenis.min.js"></script>
-  <script src="assets/site.js?v=20261221g"></script>
+  <script src="assets/site.js?v=20261222a"></script>
 </body>
 </html>

@@ -72,7 +72,14 @@ html:not([data-theme=light]) .moon{display:none}html:not([data-theme=light]) .su
 .term input::placeholder{color:#93a7aa;opacity:1}
 .tips{display:flex;flex-wrap:wrap;padding:0 6px;border-top:1px solid #1c2b31}
 .no-js .traffic{display:none}
-.hero h1 b{display:inline-block;font-weight:inherit;will-change:transform}
+.hero h1 b{display:inline-block;font-weight:inherit}
+/* Hidden until the script starts the letters; shows by itself after 3s if it never does. */
+.motion .hero h1{animation:show 0s 3s both}
+.motion .hero h1.rise{animation:none}
+.rise:not(.done) span{clip-path:inset(-.12em -1em -.03em)}
+.rise:not(.done) b{will-change:transform;animation:rise 1.5s cubic-bezier(.19,1,.22,1) calc(var(--i)*50ms) both}
+@keyframes show{from{visibility:hidden}to{visibility:visible}}
+@keyframes rise{from{transform:translateY(125%)}to{transform:none}}
 .intro{position:relative;z-index:2;max-width:33rem;margin-top:32px}
 .intro p{font-size:clamp(1.125rem,1.5vw,1.375rem);line-height:1.45}
 .intro strong{font-weight:700}
