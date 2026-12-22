@@ -1,365 +1,54 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
-
+<html lang="en" class="no-js" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 - Page Not Found | Shehzaad Bhamla</title>
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/jpg" href="shehzaad.jpg" />
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts -->
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
-        rel="stylesheet"
-    />
-    
-    <!-- Font Awesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-    
-    <style>
-        * {
-            font-family: "Inter", sans-serif;
-        }
-
-        /* Custom Tailwind Configuration */
-        body {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        }
-
-        /* Custom animations */
-        .animate-fade-in-up {
-            animation: fadeInUp 0.8s ease-out forwards;
-            opacity: 0;
-            transform: translateY(30px);
-        }
-
-        .animate-scale-in {
-            animation: scaleIn 0.6s ease-out forwards;
-            opacity: 0;
-            transform: scale(0.9);
-        }
-
-        .animate-float {
-            animation: float 6s ease-in-out infinite;
-        }
-
-        .animate-bounce-slow {
-            animation: bounce 2s infinite;
-        }
-
-        @keyframes fadeInUp {
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes scaleIn {
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-20px); }
-        }
-
-        /* Glass morphism effect */
-        .glass {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        /* Hover effects */
-        .hover-lift {
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .hover-lift:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-        }
-
-        /* 404 specific styles */
-        .error-number {
-            font-size: 12rem;
-            font-weight: 900;
-            line-height: 1;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        @media (max-width: 768px) {
-            .error-number {
-                font-size: 8rem;
-            }
-        }
-
-        /* Particles Canvas */
-        #particles-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-            opacity: 0.4;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found | Shehzaad Bhamla</title>
+  <meta name="description" content="This page does not exist.">
+  <meta name="author" content="Shehzaad Bhamla">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/jpeg" href="/shehzaad.jpg">
+  <script>
+    document.documentElement.classList.remove('no-js');
+    try { document.documentElement.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&amp;display=swap">
+  <link rel="stylesheet" href="/assets/site.css">
 </head>
-
-<body class="bg-gray-900 text-gray-100 overflow-x-hidden">
-    <canvas id="particles-canvas"></canvas>
-    <!-- Floating Background Elements -->
-    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div class="absolute top-20 left-10 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-xl opacity-10 animate-float"></div>
-        <div class="absolute top-40 right-10 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-xl opacity-10 animate-float" style="animation-delay: 2s;"></div>
-        <div class="absolute bottom-20 left-1/2 w-72 h-72 bg-pink-500 rounded-full mix-blend-multiply filter blur-xl opacity-10 animate-float" style="animation-delay: 4s;"></div>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="lost sky">
+    <div class="nav wrap">
+      <a class="home" href="/">Shehzaad Bhamla</a>
+      <div class="controls">
+        <nav class="links" id="links" aria-label="Main">
+          <a href="/#experience">Experience</a>
+          <a href="/#skills">Skills</a>
+          <a href="/#labs">Labs</a>
+          <a href="/certifications.html">Certifications</a>
+          <a href="/tools.html">Tools</a>
+          <a href="/#contact">Contact</a>
+        </nav>
+        <button type="button" data-theme-toggle aria-label="Switch theme"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 22C17.5228 22 22 17.5228 22 12C22 11.5373 21.3065 11.4608 21.0672 11.8568C19.9289 13.7406 17.8615 15 15.5 15C11.9101 15 9 12.0899 9 8.5C9 6.13845 10.2594 4.07105 12.1432 2.93276C12.5392 2.69347 12.4627 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 12C17 14.7614 14.7614 17 12 17C9.23858 17 7 14.7614 7 12C7 9.23858 9.23858 7 12 7C14.7614 7 17 9.23858 17 12Z"/><path fill="currentColor" fill-rule="evenodd" d="M12 1.25C12.4142 1.25 12.75 1.58579 12.75 2V4C12.75 4.41421 12.4142 4.75 12 4.75C11.5858 4.75 11.25 4.41421 11.25 4V2C11.25 1.58579 11.5858 1.25 12 1.25ZM3.66865 3.71609C3.94815 3.41039 4.42255 3.38915 4.72825 3.66865L6.95026 5.70024C7.25596 5.97974 7.2772 6.45413 6.9977 6.75983C6.7182 7.06553 6.2438 7.08677 5.9381 6.80727L3.71609 4.77569C3.41039 4.49619 3.38915 4.02179 3.66865 3.71609ZM20.3314 3.71609C20.6109 4.02179 20.5896 4.49619 20.2839 4.77569L18.0619 6.80727C17.7562 7.08677 17.2818 7.06553 17.0023 6.75983C16.7228 6.45413 16.744 5.97974 17.0497 5.70024L19.2718 3.66865C19.5775 3.38915 20.0518 3.41039 20.3314 3.71609ZM1.25 12C1.25 11.5858 1.58579 11.25 2 11.25H4C4.41421 11.25 4.75 11.5858 4.75 12C4.75 12.4142 4.41421 12.75 4 12.75H2C1.58579 12.75 1.25 12.4142 1.25 12ZM19.25 12C19.25 11.5858 19.5858 11.25 20 11.25H22C22.4142 11.25 22.75 11.5858 22.75 12C22.75 12.4142 22.4142 12.75 22 12.75H20C19.5858 12.75 19.25 12.4142 19.25 12ZM17.0255 17.0252C17.3184 16.7323 17.7933 16.7323 18.0862 17.0252L20.3082 19.2475C20.6011 19.5404 20.601 20.0153 20.3081 20.3082C20.0152 20.6011 19.5403 20.601 19.2475 20.3081L17.0255 18.0858C16.7326 17.7929 16.7326 17.3181 17.0255 17.0252ZM6.97467 17.0253C7.26756 17.3182 7.26756 17.7931 6.97467 18.086L4.75244 20.3082C4.45955 20.6011 3.98468 20.6011 3.69178 20.3082C3.39889 20.0153 3.39889 19.5404 3.69178 19.2476L5.91401 17.0253C6.2069 16.7324 6.68177 16.7324 6.97467 17.0253ZM12 19.25C12.4142 19.25 12.75 19.5858 12.75 20V22C12.75 22.4142 12.4142 22.75 12 22.75C11.5858 22.75 11.25 22.4142 11.25 22V20C11.25 19.5858 11.5858 19.25 12 19.25Z" clip-rule="evenodd"/></svg></button>
+        <button type="button" class="menu-btn" aria-expanded="false" aria-controls="links">Menu</button>
+      </div>
     </div>
+    <main id="main" class="page-head wrap" style="width:100%">
+      <h1>Page not found</h1>
+      <p>The address may be mistyped, or the page may have moved.</p>
+      <div class="actions"><a class="btn" href="/">Go to the homepage</a></div>
+    </main>
+    <div class="wrap" style="width:100%;margin-top:auto"><footer>
+        <p>&copy; 2027 Shehzaad Bhamla</p>
+        <nav aria-label="Footer"><a href="mailto:sbhamla@icloud.com">Email</a><a href="https://www.linkedin.com/in/shehzaad-bhamla-ab8630208" target="_blank" rel="noopener">LinkedIn</a></nav>
+      </footer></div>
+  </div>
 
-    <!-- 404 Error Section -->
-    <section class="relative min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-4xl w-full z-10">
-            <!-- 404 Number -->
-            <div class="animate-scale-in" style="animation-delay: 0.2s;">
-                <h1 class="error-number mb-6">404</h1>
-            </div>
-            
-            <!-- Error Icon -->
-            <div class="animate-fade-in-up mb-8" style="animation-delay: 0.4s;">
-                <div class="glass rounded-full w-32 h-32 mx-auto flex items-center justify-center mb-6 hover-lift">
-                    <i class="fas fa-exclamation-triangle text-6xl text-yellow-400"></i>
-                </div>
-            </div>
-
-            <!-- Error Message -->
-            <div class="animate-fade-in-up" style="animation-delay: 0.6s;">
-                <h2 class="text-4xl md:text-5xl font-bold mb-6 text-white">
-                    Oops! Page Not Found
-                </h2>
-                <p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto leading-relaxed">
-                    The page you're looking for seems to have wandered off into the digital void. 
-                    It might have been moved, deleted, or never existed in the first place.
-                </p>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="animate-fade-in-up flex flex-col sm:flex-row gap-4 justify-center mb-12" style="animation-delay: 0.8s;">
-                <a href="/" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-4 rounded-full hover:shadow-2xl transition-all duration-300 font-semibold hover-lift">
-                    <i class="fas fa-home mr-2"></i>Back to Home
-                </a>
-                <a href="javascript:history.back()" class="glass text-white px-8 py-4 rounded-full hover:shadow-2xl transition-all duration-300 font-semibold hover-lift">
-                    <i class="fas fa-arrow-left mr-2"></i>Go Back
-                </a>
-            </div>
-
-            <!-- Additional Help -->
-            <div class="animate-fade-in-up glass rounded-2xl p-8 hover-lift" style="animation-delay: 1s;">
-                <h3 class="text-2xl font-semibold text-white mb-4">What can you do?</h3>
-                <div class="grid md:grid-cols-3 gap-6 text-gray-300">
-                    <div class="text-center">
-                        <i class="fas fa-search text-3xl text-blue-400 mb-3"></i>
-                        <p>Check the URL for typos</p>
-                    </div>
-                    <div class="text-center">
-                        <i class="fas fa-home text-3xl text-purple-400 mb-3"></i>
-                        <p>Visit our homepage</p>
-                    </div>
-                    <div class="text-center">
-                        <i class="fas fa-envelope text-3xl text-pink-400 mb-3"></i>
-                        <p>Contact me directly</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Quick Links -->
-            <div class="animate-fade-in-up mt-12" style="animation-delay: 1.2s;">
-                <p class="text-gray-400 mb-4">Quick Navigation:</p>
-                <div class="flex flex-wrap justify-center gap-4">
-                    <a href="/" class="text-blue-400 hover:text-blue-300 transition-colors duration-300">
-                        <i class="fas fa-user mr-1"></i>About
-                    </a>
-                    <a href="/#experience" class="text-purple-400 hover:text-purple-300 transition-colors duration-300">
-                        <i class="fas fa-briefcase mr-1"></i>Experience
-                    </a>
-                    <a href="/#projects" class="text-pink-400 hover:text-pink-300 transition-colors duration-300">
-                        <i class="fas fa-code mr-1"></i>Projects
-                    </a>
-                    <a href="certifications.html" class="text-green-400 hover:text-green-300 transition-colors duration-300">
-                        <i class="fas fa-certificate mr-1"></i>Certifications
-                    </a>
-                    <a href="https://www.linkedin.com/in/shehzaad-bhamla-ab8630208" target="_blank" class="text-yellow-400 hover:text-yellow-300 transition-colors duration-300">
-                        <i class="fab fa-linkedin-in mr-1"></i>LinkedIn
-                    </a>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Animated Arrow -->
-        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce-slow">
-            <i class="fas fa-chevron-down text-gray-400 text-2xl"></i>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="relative py-8 bg-gray-900 border-t border-gray-800 z-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center">
-                <p class="text-gray-400">
-                    &copy; 2025 Shehzaad Bhamla. All rights reserved. | 
-                    <span class="text-blue-400">Cybersecurity Specialist</span>
-                </p>
-            </div>
-        </div>
-    </footer>
-
-    <!-- JavaScript -->
-    <script>
-        // Scroll to top on page load/refresh
-        window.addEventListener('beforeunload', () => {
-            window.scrollTo(0, 0);
-        });
-
-        // Ensure page starts at top
-        if (history.scrollRestoration) {
-            history.scrollRestoration = 'manual';
-        }
-        window.scrollTo(0, 0);
-
-        // Particles Animation
-        const canvas = document.getElementById('particles-canvas');
-        const ctx = canvas.getContext('2d');
-
-        // Set canvas size
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
-
-        // Particle class
-        class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.size = Math.random() * 2 + 0.5;
-                this.speedX = Math.random() * 0.5 - 0.25;
-                this.speedY = Math.random() * 0.5 - 0.25;
-                this.opacity = Math.random() * 0.5 + 0.2;
-            }
-
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
-
-                // Wrap around edges
-                if (this.x > canvas.width) this.x = 0;
-                if (this.x < 0) this.x = canvas.width;
-                if (this.y > canvas.height) this.y = 0;
-                if (this.y < 0) this.y = canvas.height;
-            }
-
-            draw() {
-                ctx.fillStyle = `rgba(102, 126, 234, ${this.opacity})`;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-
-        // Create particles
-        const particleCount = 80;
-        const particles = [];
-        for (let i = 0; i < particleCount; i++) {
-            particles.push(new Particle());
-        }
-
-        // Animation loop
-        function animate() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            particles.forEach(particle => {
-                particle.update();
-                particle.draw();
-            });
-
-            // Draw connections between nearby particles
-            for (let i = 0; i < particles.length; i++) {
-                for (let j = i + 1; j < particles.length; j++) {
-                    const dx = particles[i].x - particles[j].x;
-                    const dy = particles[i].y - particles[j].y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-
-                    if (distance < 150) {
-                        const opacity = (1 - distance / 150) * 0.15;
-                        ctx.strokeStyle = `rgba(102, 126, 234, ${opacity})`;
-                        ctx.lineWidth = 0.5;
-                        ctx.beginPath();
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(particles[j].x, particles[j].y);
-                        ctx.stroke();
-                    }
-                }
-            }
-
-            requestAnimationFrame(animate);
-        }
-
-        animate();
-
-        // Wait for DOM to load
-        document.addEventListener('DOMContentLoaded', function() {
-            // Add smooth scroll behavior
-            document.documentElement.style.scrollBehavior = 'smooth';
-
-            // Add hover effects to cards
-            document.querySelectorAll('.hover-lift').forEach(card => {
-                card.addEventListener('mouseenter', function() {
-                    this.style.transform = 'translateY(-10px) scale(1.02)';
-                });
-
-                card.addEventListener('mouseleave', function() {
-                    this.style.transform = 'translateY(0) scale(1)';
-                });
-            });
-
-            // Parallax effect for floating elements
-            window.addEventListener('scroll', () => {
-                const scrolled = window.pageYOffset;
-                const parallaxElements = document.querySelectorAll('.animate-float');
-                const speed = 0.5;
-
-                parallaxElements.forEach((element, index) => {
-                    const yPos = -(scrolled * speed * (index + 1) * 0.1);
-                    element.style.transform = `translateY(${yPos}px)`;
-                });
-            });
-
-            // Add a subtle glitch effect to the 404 number on hover
-            const errorNumber = document.querySelector('.error-number');
-            if (errorNumber) {
-                errorNumber.addEventListener('mouseenter', function() {
-                    this.style.textShadow = '2px 2px 0px #667eea, -2px -2px 0px #764ba2';
-                });
-
-                errorNumber.addEventListener('mouseleave', function() {
-                    this.style.textShadow = 'none';
-                });
-            }
-        });
-    </script>
+  <script src="/assets/vendor/gsap.min.js"></script>
+  <script src="/assets/vendor/ScrollTrigger.min.js"></script>
+  <script src="/assets/vendor/lenis.min.js"></script>
+  <script src="/assets/site.js"></script>
 </body>
-
 </html>
