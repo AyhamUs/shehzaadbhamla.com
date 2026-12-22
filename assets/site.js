@@ -31,71 +31,95 @@
   const onTheme = fn => new MutationObserver(fn).observe(root, { attributeFilter: ['data-theme'] });
   let lenis = null;
 
-  // Background: network routes behind the page. Packets move slowly, and faster as you scroll.
+  // Background: a dressed bundle of network cables that runs down the page and turns as you scroll.
   const net = document.querySelector('.net');
   if (net) {
     const ctx = net.getContext('2d');
-    let w, h, routes = [], color, last = 0, raf = 0, lastY = scrollY, push = 0;
+    const hero = document.querySelector('.hero');
+    let w, h, margin, cables = [], end = 0, color, clock = 0, last = 0, raf = 0, lastY = scrollY, push = 0;
+    // Cables fade where they pass behind text.
+    const shown = new Set(), range = document.createRange();
+    const watch = new IntersectionObserver(list => {
+      list.forEach(e => shown[e.isIntersecting ? 'add' : 'delete'](e.target));
+      if (still.matches) requestAnimationFrame(draw);
+    }, { rootMargin: '80px' });
+    document.querySelectorAll('h1, h2, h3, p, li, dt, dd, figcaption, footer a').forEach(el => {
+      if (!el.closest('.term, nav')) watch.observe(el);
+    });
+    const speed = () => still.matches ? 1 : .5;
+    const build = () => {
+      // Vertical runs stay inside the page margin; only the crossings pass behind content.
+      margin = Math.max(20, w * .04);
+      const n = w < 700 ? 3 : 8, gap = Math.min(7, (margin - 6) / n);
+      const edge = margin / 2, R = w < 700 ? 60 : 90, run = Math.max(620, h * .85);
+      end = Math.max(document.documentElement.scrollHeight, scrollY + h * 2) * speed() + h * 2;
+      cables = Array.from({ length: n }, (_, i) => {
+        const o = (i - (n - 1) / 2) * gap, path = new Path2D();
+        let x = w - edge, y = run * .95, side = 1;
+        path.moveTo(x + o, -40);
+        while (y < end) {
+          const nx = side > 0 ? edge : w - edge, yy = y + o * side;
+          path.arcTo(x + o, yy, nx + o, yy, R + o * side);
+          path.arcTo(nx + o, yy, nx + o, yy + 400, R - o * side);
+          x = nx; side = -side; y += run;
+        }
+        path.lineTo(x + o, end);
+        return { path, v: 150 + (i * 53 % 90), at: i * 677 % 1900 };
+      });
+    };
+    const draw = () => {
+      if (scrollY * speed() + h > end) build();
+      ctx.clearRect(0, 0, w, h);
+      // Quieter behind the hero, which has its own traffic.
+      const level = hero ? Math.min(1, .3 + scrollY / h) : 1;
+      ctx.save();
+      ctx.translate(0, -scrollY * speed());
+      ctx.strokeStyle = color; ctx.lineCap = 'round'; ctx.lineWidth = w < 700 ? 1.5 : 2.5;
+      cables.forEach(c => {
+        ctx.setLineDash([]); ctx.globalAlpha = .16 * level; ctx.stroke(c.path);
+        if (still.matches) return;
+        ctx.setLineDash([46, 1900]); ctx.lineDashOffset = -(clock * c.v + c.at);
+        ctx.globalAlpha = .6 * level; ctx.stroke(c.path);
+      });
+      ctx.restore();
+      ctx.save();
+      ctx.beginPath(); ctx.rect(margin, 0, w - margin * 2, h); ctx.clip();
+      ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = .38;
+      shown.forEach(el => {
+        range.selectNodeContents(el);
+        const r = range.getBoundingClientRect();
+        if (r.width) [22, 15, 8, 2].forEach(m => ctx.fillRect(r.left - m, r.top - m, r.width + m * 2, r.height + m * 2));
+      });
+      ctx.restore();
+    };
     const setup = () => {
       const dpr = Math.min(devicePixelRatio || 1, 2);
       w = innerWidth; h = innerHeight;
       net.width = w * dpr; net.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       color = css('--net');
-      let seed = 7;
-      const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-      const n = Math.round(h / 105) + 1;
-      routes = Array.from({ length: n }, (_, i) => {
-        let x = -20, y = (i + rnd() * .6) * (h * 1.15 / n);
-        const pts = [[x, y]];
-        while (x < w + 20) {
-          x += 140 + rnd() * 340; pts.push([x, y]);
-          const jog = (rnd() < .5 ? -1 : 1) * (20 + rnd() * 34);
-          x += Math.abs(jog); y += jog; pts.push([x, y]);
-        }
-        return { pts, x: rnd() * w, v: 26 + rnd() * 34 };
-      });
-      draw();
-    };
-    const yAt = (pts, x) => {
-      const i = Math.max(1, pts.findIndex(p => p[0] >= x));
-      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
-      return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
-    };
-    const draw = () => {
-      ctx.clearRect(0, 0, w, h);
-      const span = h * 1.15, drift = scrollY * .12;
-      // Quieter behind the hero, which has its own traffic.
-      const level = document.querySelector('.hero') ? Math.min(1, .3 + scrollY / h) : 1;
-      ctx.strokeStyle = ctx.fillStyle = color;
-      routes.forEach(r => {
-        const off = ((r.pts[0][1] - drift) % span + span) % span - r.pts[0][1] - h * .07;
-        ctx.globalAlpha = .11 * level;
-        ctx.beginPath();
-        r.pts.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y + off));
-        ctx.stroke();
-        r.pts.forEach(([x, y], i) => { if (i % 2) ctx.fillRect(x - 2.5, y + off - 2.5, 5, 5); });
-        ctx.globalAlpha = .34 * level;
-        ctx.fillRect(r.x - 9, yAt(r.pts, r.x) + off - 2, 18, 4);
-      });
-      ctx.globalAlpha = 1;
+      build(); draw();
     };
     const loop = t => {
       const dt = Math.min(.05, (t - last) / 1000); last = t;
       push += (Math.min(60, Math.abs(scrollY - lastY)) - push) * .12; lastY = scrollY;
-      routes.forEach(r => { r.x += r.v * dt * (1 + push * .35); if (r.x > w + 10) r.x = -10; });
+      clock += dt * (1 + push * .06);
       draw();
       raf = requestAnimationFrame(loop);
     };
     const sync = () => {
       cancelAnimationFrame(raf);
-      if (!document.hidden && !still.matches) { last = performance.now(); raf = requestAnimationFrame(loop); }
+      if (document.hidden) return;
+      if (still.matches) requestAnimationFrame(draw);
+      else { last = performance.now(); raf = requestAnimationFrame(loop); }
     };
     setup(); sync();
     // Phone address bars change the height while scrolling; only rebuild for real resizes.
     addEventListener('resize', () => { if (innerWidth !== w || Math.abs(innerHeight - h) > 120) setup(); });
+    addEventListener('scroll', () => { if (still.matches) requestAnimationFrame(draw); }, { passive: true });
+    addEventListener('load', () => { if (still.matches) setTimeout(draw, 100); });
     document.addEventListener('visibilitychange', sync);
-    still.addEventListener('change', sync);
+    still.addEventListener('change', () => { build(); sync(); });
     onTheme(() => { color = css('--net'); draw(); });
   }
 
