@@ -31,6 +31,24 @@
   const onTheme = fn => new MutationObserver(fn).observe(root, { attributeFilter: ['data-theme'] });
   let lenis = null;
 
+  // Back to top: appears after the first screen.
+  const toTop = document.createElement('button');
+  toTop.type = 'button';
+  toTop.className = 'to-top';
+  toTop.setAttribute('aria-label', 'Back to top');
+  toTop.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m0 0 6 6m-6-6-6 6"/></svg>';
+  toTop.addEventListener('click', () => {
+    if (lenis) lenis.scrollTo(0, { duration: 1.4 });
+    else scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    document.body.tabIndex = -1;
+    document.body.focus({ preventScroll: true });
+  });
+  document.body.append(toTop);
+  const showTop = () => toTop.classList.toggle('on', scrollY > innerHeight * .8);
+  addEventListener('scroll', showTop, { passive: true });
+  showTop();
+
   // Background: a dressed bundle of network cables that runs down the page and turns as you scroll.
   const net = document.querySelector('.net');
   if (net) {

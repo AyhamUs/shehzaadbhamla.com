@@ -129,6 +129,15 @@ a.row:hover h3{color:var(--link);text-decoration:underline;text-underline-offset
 .about dl div{padding-block:16px;border-top:1px solid var(--line)}
 .about dt{color:var(--muted)}.about dd{font-weight:600}
 
+/* back to top: sits in the page margin on wide screens */
+.to-top{position:fixed;right:max(6px,calc(var(--gutter)/2 - 23px));bottom:20px;z-index:9;width:46px;height:46px;display:grid;place-items:center;padding:0;background:var(--accent);color:var(--on-accent);border:0;border-radius:4px;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s,background .2s}
+.to-top.on{opacity:1;visibility:visible}
+.to-top:hover{background:var(--accent-hover)}
+.to-top:active{transform:translateY(1px)}
+body:focus{outline:0}
+@media(max-width:1700px){footer{padding-right:24px}}
+@media(max-width:860px){.to-top{right:12px;bottom:12px}footer{padding-right:56px}}
+
 /* closing + footer */
 .closing{margin-top:var(--gap);padding-block:clamp(72px,9vw,136px) 32px}
 .closing h2{font-size:clamp(2.25rem,7vw,6.5rem)}
