@@ -167,3 +167,4 @@ footer nav{display:flex;gap:24px}
 }
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-width:861px) and (max-height:759px){.stage{justify-content:flex-start}}
