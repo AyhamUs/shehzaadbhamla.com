@@ -177,7 +177,7 @@
     const ctx = canvas.getContext('2d');
     const PW = 30, PH = 9, WALL = 14;
     let w = 0, h = 0, lanes = [], packets = [], bits = [], colors = {};
-    let wall = 0, target = .55, last = 0, raf = 0, seen = false;
+    let wall = 0, last = 0, raf = 0, seen = false;
 
     const pick = () => {
       const pool = Math.random() < .68 ? ['web', 'web', 'dns', 'mail'] : ['ssh', 'telnet', 'rdp', 'smb'];
@@ -198,7 +198,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const n = Math.max(3, Math.round(h / 34));
       lanes = Array.from({ length: n }, (_, i) => ({ y: (i + .5) * h / n, v: 90 + Math.random() * 110, open: 0, hit: 0 }));
-      wall = target * w;
+      wall = .55 * w;
       bits = [];
       packets = lanes.flatMap((_, i) => [spawn(i, Math.random() * w * .45), spawn(i, w * (.6 + Math.random() * .4))]);
       packets.forEach(p => { if (p.x > wall - PW) { p.name = 'web'; p.passed = true; } });
@@ -206,7 +206,6 @@
       draw();
     };
     const step = dt => {
-      wall += (target * w - wall) * Math.min(1, dt * 6);
       lanes.forEach(l => { l.want = 0; l.hit = Math.max(0, l.hit - dt * 2.5); });
       packets.forEach((p, i) => {
         const l = lanes[p.lane];
@@ -263,10 +262,10 @@
     document.addEventListener('visibilitychange', sync);
     still.addEventListener('change', sync);
     onTheme(() => { paint(); draw(); });
-    canvas.addEventListener('pointermove', e => {
-      target = Math.min(.85, Math.max(.25, (e.clientX - canvas.getBoundingClientRect().left) / w));
-    });
-    canvas.addEventListener('pointerleave', () => { target = .55; });
+    // Scrolling over the terminal moves the page, unless someone has clicked into it.
+    const term = document.querySelector('.term');
+    term.addEventListener('focusin', () => log.setAttribute('data-lenis-prevent', ''));
+    term.addEventListener('focusout', () => log.removeAttribute('data-lenis-prevent'));
 
     const jump = id => {
       const el = document.getElementById(id);
@@ -281,13 +280,14 @@
       return `${name} (${services[name].port}) is now ${deny ? 'blocked. Watch it turn gold.' : 'allowed.'}`;
     };
     const commands = {
-      help: () => 'certs, tools          open a page\nexperience, skills,\nlabs, about, contact  jump to a section\nrules                 list firewall rules\nblock web, allow ssh  change a rule',
+      help: () => 'Pages: certs, tools\nSections: experience, skills,\nlabs, about, contact\nFirewall: rules, block web',
       certs: () => visit('certifications.html', 'Opening certificates.'),
       tools: () => visit('tools.html', 'Opening tools.'),
       experience: () => jump('experience'), skills: () => jump('skills'), labs: () => jump('labs'),
       about: () => jump('about'), contact: () => jump('contact'),
       whoami: () => 'A visitor. I’m Shehzaad, Information Technology Specialist.',
-      rules: () => names.map(n => `${services[n].deny ? 'DENY ' : 'ALLOW'}  ${services[n].port.padEnd(9)} ${n}`).join('\n'),
+      rules: () => [['ALLOW', false], ['DENY ', true]].map(([word, deny]) =>
+        `${word}  ${names.filter(n => services[n].deny === deny).join(', ') || 'nothing'}`).join('\n'),
       block: arg => setRule(arg, true), allow: arg => setRule(arg, false),
       clear: () => { log.replaceChildren(); return ''; },
     };
@@ -301,7 +301,7 @@
       const asked = log.lastChild;
       if (reply) print(reply);
       // Long replies start at the question instead of scrolling past it.
-      if (asked?.isConnected) log.scrollTop = Math.min(log.scrollTop, asked.offsetTop - log.offsetTop - 6);
+      if (asked?.isConnected) log.scrollTop = Math.min(log.scrollTop, asked.offsetTop - log.offsetTop);
       status.textContent = reply;
       quietUntil = performance.now() + (/^(block|allow|clear)$/.test(key) ? 1800 : 9000);
     };

@@ -55,13 +55,15 @@ html:not([data-theme=light]) .moon{display:none}html:not([data-theme=light]) .su
 .stage{--name:min(11.4vw,21svh,185px);position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:clamp(32px,5vh,64px)}
 .hero h1{font-size:var(--name);line-height:.84;letter-spacing:-.045em;margin-left:-.05em;padding-top:.06em}
 .hero h1 span{display:block}
-.traffic{position:absolute;right:0;bottom:clamp(24px,4vh,48px);width:52%;height:calc(100% - var(--name)*1.8 - clamp(24px,4vh,48px));max-height:540px;display:flex;flex-direction:column;gap:14px}
+.traffic{position:absolute;right:0;bottom:clamp(24px,4vh,48px);width:46%;height:calc(100% - var(--name)*1.8 - clamp(24px,4vh,48px));max-height:490px;display:flex;flex-direction:column;gap:14px}
 .traffic canvas{display:block;flex:1;min-height:0;width:100%}
-.term{margin-right:var(--gutter);background:#050a0d;color:#d5e3e2;border:1px solid #2a3d44;border-radius:6px;font:400 .875rem/1.65 var(--mono);display:flex;flex-direction:column;height:min(62%,300px);flex:none}
+.term{margin-right:var(--gutter);background:#050a0d;color:#d5e3e2;border:1px solid #2a3d44;border-radius:6px;font:400 .875rem/1.65 var(--mono);display:flex;flex-direction:column;flex:none}
 .term-bar{display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 16px;border-bottom:1px solid #1c2b31;color:#93a7aa}
 .term-bar button,.tips button{font:inherit;color:#d5e3e2;background:none;border:0;min-height:40px;padding:0 10px;cursor:pointer}
 .term-bar button:hover,.tips button:hover{color:#36e2c4;text-decoration:underline;text-underline-offset:4px}
-.log{flex:1;min-height:0;overflow-y:auto;padding:10px 16px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#2a3d44 transparent}
+/* A whole number of lines, so none is cut in half. */
+.log{height:calc(1.65em*5);margin-block:10px;overflow-y:hidden;padding:0 16px;scrollbar-width:thin;scrollbar-color:#2a3d44 transparent}
+.term:focus-within .log{overflow-y:auto}
 .log p{white-space:pre-wrap;overflow-wrap:anywhere}
 .log .ok b{color:#36e2c4}.log .no b{color:#f7bd2e}.log b{font-weight:600}
 .log .you{color:#fff}
@@ -177,7 +179,8 @@ footer nav{display:flex;gap:24px}
   .intro{margin-top:24px}
   .traffic{position:relative;bottom:auto;width:auto;height:auto;max-height:none;margin:0 calc(var(--gutter)*-1);padding:32px 0 36px}
   .traffic canvas{flex:none;height:170px}
-  .term{height:330px;margin-inline:var(--gutter)}
+  .log{height:calc(1.65em*6)}
+  .term{margin-inline:var(--gutter)}
   .role,.split,.about,.row{grid-template-columns:minmax(0,1fr)}
   .split>header{position:static}
 }
